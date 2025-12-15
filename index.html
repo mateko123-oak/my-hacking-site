@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ethical Hacking Hub — Nmap, Network, Defense</title>
+  <style>
+    :root{
+      --bg:#070a0f;
+      --panel:#0c1220;
+      --panel2:#0a0f1b;
+      --text:#e8eefc;
+      --muted:#a9b4d0;
+      --brand:#6ee7ff;
+      --brand2:#8b5cf6;
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --line:rgba(255,255,255,.08);
+      --glow:0 0 24px rgba(110,231,255,.15);
+      --shadow:0 18px 50px rgba(0,0,0,.55);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(139,92,246,.18), transparent 60%),
+        radial-gradient(900px 650px at 80% 18%, rgba(110,231,255,.14), transparent 55%),
+        radial-gradient(900px 700px at 50% 95%, rgba(34,197,94,.10), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      line-height:1.55;
+      overflow-x:hidden;
+    }
+    a{color:var(--brand); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .wrap{max-width:1180px; margin:0 auto; padding:22px}
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(to bottom, rgba(7,10,15,.92), rgba(7,10,15,.65));
+      border-bottom:1px solid var(--line);
+    }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:18px; padding:14px 22px;
+      max-width:1180px; margin:0 auto;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      letter-spacing:.2px;
+    }
+    .logo{
+      width:38px; height:38px; border-radius:12px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(110,231,255,.9), rgba(139,92,246,.65)),
+        linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,0));
+      box-shadow: var(--glow);
+      border:1px solid rgba(255,255,255,.12);
+      position:relative;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:10px 9px 9px 10px;
+      border-radius:10px;
+      border:1px dashed rgba(255,255,255,.25);
+      opacity:.85;
+    }
+    .brand h1{font-size:14px; margin:0}
+    .brand small{display:block; color:var(--muted); font-size:12px; margin-top:2px}
+    nav{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;
+    }
+    nav a{
+      padding:8px 10px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:999px;
+      background: rgba(12,18,32,.55);
+      color: var(--text);
+      font-size:12px;
+    }
+    nav a:hover{
+      background: rgba(12,18,32,.95);
+      box-shadow: var(--glow);
+      text-decoration:none;
+    }
+
+    .hero{
+      padding:44px 0 14px;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.35fr .65fr;
+      gap:18px;
+      align-items:stretch;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(12,18,32,.88), rgba(10,15,27,.88));
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:22px;
+      box-shadow: var(--shadow);
+    }
+    .hero-main{padding:24px}
+    .kicker{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      margin-bottom:12px;
+    }
+    .pill{
+      font-size:12px; color:var(--muted);
+      border:1px solid rgba(255,255,255,.12);
+      padding:6px 10px; border-radius:999px;
+      background: rgba(255,255,255,.04);
+    }
+    .pill.good{color:#c9f7d5; border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.08)}
+    .pill.warn{color:#ffe7b7; border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.08)}
+    .pill.bad{color:#ffd0d0; border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.08)}
+    .hero h2{
+      margin:10px 0 10px;
+      font-size:34px;
+      line-height:1.12;
+      letter-spacing:.2px;
+    }
+    .hero p{margin:0 0 14px; color:var(--muted)}
+    .cta{
+      display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;
+    }
+    .btn{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:11px 14px; border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      font-weight:600;
+      font-size:13px;
+    }
+    .btn:hover{background: rgba(255,255,255,.10); box-shadow: var(--glow); text-decoration:none}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(110,231,255,.18), rgba(139,92,246,.20));
+      border-color: rgba(110,231,255,.35);
+    }
+    .btn .dot{
+      width:10px; height:10px; border-radius:50%;
+      background: var(--brand);
+      box-shadow: 0 0 14px rgba(110,231,255,.65);
+    }
+    .hero-side{padding:18px}
+    .side-title{margin:6px 0 10px; font-size:13px; color:var(--muted); letter-spacing:.4px; text-transform:uppercase}
+    .mini{
+      padding:12px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:18px;
+      background: rgba(0,0,0,.15);
+      margin-bottom:12px;
+    }
+    .mini strong{display:block; margin-bottom:5px}
+    .mini p{margin:0; color:var(--muted); font-size:13px}
+    .mini code{
+      font-family:var(--mono);
+      font-size:12px;
+      color:#d6e7ff;
+      background: rgba(255,255,255,.06);
+      padding:2px 6px; border-radius:8px;
+      border:1px solid rgba(255,255,255,.08);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:14px;
+      margin:18px 0 28px;
+    }
+    .tile{
+      padding:18px;
+      border-radius:20px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(12,18,32,.68);
+      box-shadow: 0 12px 35px rgba(0,0,0,.35);
+    }
+    .tile h3{margin:0 0 8px; font-size:16px}
+    .tile p{margin:0; color:var(--muted); font-size:13px}
+
+    section{
+      margin:18px 0;
+    }
+    .section{
+      padding:22px;
+      border-radius:22px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(10,15,27,.80);
+      box-shadow: 0 14px 40px rgba(0,0,0,.35);
+    }
+    .section h2{
+      margin:0 0 10px;
+      font-size:22px;
+    }
+    .section p{margin:8px 0; color:var(--muted)}
+    .two{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+      margin-top:14px;
+    }
+    .three{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:14px;
+      margin-top:14px;
+    }
+    .box{
+      padding:16px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .box h3{margin:0 0 8px; font-size:16px}
+    .box ul{margin:10px 0 0; padding-left:18px; color:var(--muted)}
+    .box li{margin:6px 0}
+    .note{
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid rgba(110,231,255,.25);
+      background: rgba(110,231,255,.06);
+      color: #d9f6ff;
+      margin:12px 0;
+    }
+    .danger{
+      border-color: rgba(239,68,68,.28);
+      background: rgba(239,68,68,.06);
+      color:#ffe1e1;
+    }
+    .warnbox{
+      border-color: rgba(245,158,11,.28);
+      background: rgba(245,158,11,.06);
+      color:#ffe9c7;
+    }
+    code.inline{
+      font-family:var(--mono);
+      font-size:12px;
+      background: rgba(255,255,255,.06);
+      padding:2px 6px; border-radius:10px;
+      border:1px solid rgba(255,255,255,.08);
+      color:#d6e7ff;
+      white-space:nowrap;
+    }
+    pre{
+      margin:12px 0;
+      padding:14px 14px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+      overflow:auto;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
+    }
+    pre code{
+      font-family:var(--mono);
+      font-size:12.5px;
+      color:#dce9ff;
+      display:block;
+      white-space:pre;
+    }
+    .table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      margin:12px 0;
+      overflow:hidden;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+    }
+    .table th, .table td{
+      padding:10px 12px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      text-align:left;
+      font-size:13px;
+      color:var(--muted);
+      vertical-align:top;
+    }
+    .table th{
+      color:#e8eefc;
+      background: rgba(255,255,255,.05);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.45px;
+    }
+    .table tr:last-child td{border-bottom:none}
+    details{
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:18px;
+      background: rgba(255,255,255,.04);
+      padding:12px 14px;
+      margin:10px 0;
+    }
+    summary{
+      cursor:pointer;
+      font-weight:700;
+      color:#e8eefc;
+      outline:none;
+    }
+    details p, details ul{color:var(--muted)}
+    footer{
+      margin:28px 0 60px;
+      color:var(--muted);
+      text-align:center;
+      font-size:13px;
+    }
+    .tagline{
+      margin-top:8px;
+      opacity:.9;
+    }
+    .kbd{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color:#dce9ff;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      font-size:12px;
+      margin:6px 6px 0 0;
+    }
+    .badge b{color:var(--text)}
+    .hr{
+      height:1px;
+      background: rgba(255,255,255,.08);
+      margin:18px 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .hero-grid{grid-template-columns:1fr}
+      .grid{grid-template-columns:1fr}
+      .two{grid-template-columns:1fr}
+      .three{grid-template-columns:1fr}
+      nav{justify-content:flex-start}
+      .hero h2{font-size:28px}
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>Ethical Hacking Hub</h1>
+        <small>Nmap • Network Basics • Defense • ლაბორატორიები • ჩექლისტები</small>
+      </div>
+    </div>
+    <nav>
+      <a href="#start">დასაწყისი</a>
+      <a href="#ethics">ეთიკა & კანონიერება</a>
+      <a href="#basics">ქსელის საფუძვლები</a>
+      <a href="#nmap">Nmap მეგა სახელმძღვანელო</a>
+      <a href="#labs">ლაბები</a>
+      <a href="#defense">დაცვა</a>
+      <a href="#checklists">ჩექლისტები</a>
+      <a href="#glossary">ლექსიკონი</a>
+      <a href="#resources">რესურსები</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" id="start">
+    <div class="hero-grid">
+      <div class="card hero-main">
+        <div class="kicker">
+          <span class="pill good">სწავლა • უსაფრთხოდ • ლაბორატორიაში</span>
+          <span class="pill warn">მხოლოდ ნებართვით</span>
+          <span class="pill bad">არ გამოიყენო უცხო სამიზნეებზე</span>
+        </div>
+        <h2>დიდი საიტი ეთიკურ ჰაკერობაზე, Nmap-ზე და რეალურ დაცვაზე</h2>
+        <p>
+          ეს გვერდი არის დიდი “ჰაბი”, სადაც გაქვს: ქსელის საფუძვლები, ეთიკური წესები,
+          <span class="kbd">Nmap</span>-ის საფუძვლები და პრაქტიკული მაგალითები (მხოლოდ საკუთარ/ნებართვიან გარემოში),
+          ლაბორატორიების იდეები, დაცვითი რეკომენდაციები, ჩექლისტები და ლექსიკონი.
+        </p>
+        <div class="note warnbox">
+          <b>გაფრთხილება:</b> სკანირება ნებართვის გარეშე შეიძლება იყოს კანონდარღვევა.
+          აქ ყველაფერი დაწერილია <b>სწავლებისთვის</b> და <b>დაცვისთვის</b> — გამოიყენე მხოლოდ საკუთარ მოწყობილობებზე,
+          საკუთარ ქსელში, ან წერილობითი ნებართვით.
+        </div>
+        <div class="cta">
+          <a class="btn primary" href="#nmap"><span class="dot"></span> გადავიდეთ Nmap-ზე</a>
+          <a class="btn" href="#labs"><span class="dot" style="background:var(--good)"></span> ავაწყოთ ლაბი</a>
+          <a class="btn" href="#defense"><span class="dot" style="background:var(--warn)"></span> დაცვა & ჰარდენინგი</a>
+        </div>
+        <div class="hr"></div>
+        <div>
+          <span class="badge"><b>ფოკუსი:</b> პრაქტიკული ცოდნა + უსაფრთხო მიდგომა</span>
+          <span class="badge"><b>თემა:</b> Nmap / TCP-IP / Firewall / Logs</span>
+          <span class="badge"><b>სტილი:</b> დიდი, დეტალური, ერთ ფაილში</span>
+        </div>
+      </div>
+
+      <div class="card hero-side">
+        <div class="side-title">სწრაფი რჩევები</div>
+        <div class="mini">
+          <strong>შენი ლაბი = შენი წესები</strong>
+          <p>სკანირება დაიწყე <code>127.0.0.1</code>-ით ან შენი LAN-ით <code>192.168.x.x</code>. ნელა და დაკვირვებით.</p>
+        </div>
+        <div class="mini">
+          <strong>დაიმახსოვრე: “Scope”</strong>
+          <p>ეთიკურ ტესტირებაში ყველაზე მნიშვნელოვანი არის <code>scope</code> — რა არის ნებადართული და რა არა.</p>
+        </div>
+        <div class="mini">
+          <strong>ლოღები დაგეხმარება</strong>
+          <p>Windows Event Viewer / Linux journalctl / router logs — სწავლა რეალურ სურათს გაჩვენებს.</p>
+        </div>
+        <div class="mini">
+          <strong>პრინციპი: მინიმალური ზიანი</strong>
+          <p>არ “დატესტო” მეთოდები, რომლებიც შეიძლება სისტემას დაუზიანოს. ჯერ შეისწავლე, შემდეგ — ნებართვით.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="tile">
+      <h3>🧠 თეორია</h3>
+      <p>TCP/IP, პორტები, სერვისები, DNS, NAT, Firewall, ლოგები — მოკლედ და გასაგებად.</p>
+    </div>
+    <div class="tile">
+      <h3>🧪 ლაბორატორია</h3>
+      <p>VirtualBox/VMware, ორი VM, ერთი “Target”, ერთი “Scanner”, უსაფრთხო ტესტ გარემო.</p>
+    </div>
+    <div class="tile">
+      <h3>🛡️ დაცვა</h3>
+      <p>ჰარდენინგი, პორტების დახურვა, ფაიერვოლი, rate limit, მონიტორინგი, ალერტები.</p>
+    </div>
+  </section>
+
+  <section class="section" id="ethics">
+    <h2>ეთიკა & კანონიერება (ძირითადი წესები)</h2>
+    <p>
+      “Ethical hacking” = უსაფრთხოების ტესტირება ისე, რომ არ დააზიანო სისტემა და არ დაარღვიო კანონი.
+      კარგი ჰაკერი პირველ რიგში არის <b>დაცვის ადამიანი</b>.
+    </p>
+    <div class="two">
+      <div class="box">
+        <h3>რა არის “ნებართვა”</h3>
+        <ul>
+          <li><b>წერილობითი ნებართვა</b> ან კონტრაქტი (pentest agreement) საუკეთესოა.</li>
+          <li><b>Scope</b>: რომელი IP-ები/დომენებია ნებადართული, რა დროით, რა მეთოდებით.</li>
+          <li><b>Rules of Engagement</b>: რა არ უნდა გააკეთო (მაგ: DoS, მონაცემის ამოღება, destructive ტესტი).</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>სწავლა უსაფრთხოდ</h3>
+        <ul>
+          <li>საკუთარი PC/Router/LAN გარემო</li>
+          <li>ვირტუალური ლაბი (VM-ები)</li>
+          <li>CTF პლატფორმები (ლეგალური სასწავლო გარემო)</li>
+          <li>ლოგებზე სწავლა: “რა ჩანაწერს ტოვებს სკანერი?”</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note danger">
+      <b>არასწორი გამოყენება:</b> ნებართვის გარეშე სკანირება/შეტევა/ექსპლოიტი — არ დაგეხმარები ამაში.
+      თუ გინდა, შეგასწავლი <b>დაცვას</b>, <b>უსაფრთხო ლაბებს</b> და <b>კონცეფციებს</b>.
+    </div>
+  </section>
+
+  <section class="section" id="basics">
+    <h2>ქსელის საფუძვლები (მოკლე, მაგრამ ძლიერი)</h2>
+    <p>აქ არის ის მინიმუმი, რაც Nmap-ის აზრიანად გამოყენებისთვის გჭირდება.</p>
+
+    <div class="three">
+      <div class="box">
+        <h3>IP, Subnet, Gateway</h3>
+        <p>
+          <b>IP</b> არის მისამართი. <b>Subnet</b> გეუბნება რომელი მისამართებია “შენი ქსელი”.
+          <b>Gateway</b> არის “კარი” ინტერნეტისკენ (ჩვეულებრივ როუტერი).
+        </p>
+        <pre><code># Windows
+ipconfig
+
+# Linux
+ip a
+ip route
+</code></pre>
+      </div>
+
+      <div class="box">
+        <h3>Ports & Services</h3>
+        <p>
+          <b>პორტი</b> არის “კარი” სერვისისთვის. მაგალითად: 80/443 (Web), 22 (SSH), 53 (DNS).
+          Nmap-ის მთავარი იდეა: “რომელი კარები ღიაა და რა სერვისი დგას”.
+        </p>
+        <table class="table">
+          <thead>
+            <tr><th>პორტი</th><th>სახელი</th><th>რისთვის</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>22</td><td>SSH</td><td>დაშორებული მართვა (Linux)</td></tr>
+            <tr><td>80</td><td>HTTP</td><td>ვებ საიტი (დაუშიფრავი)</td></tr>
+            <tr><td>443</td><td>HTTPS</td><td>ვებ საიტი (TLS)</td></tr>
+            <tr><td>3389</td><td>RDP</td><td>Windows Remote Desktop</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <h3>TCP vs UDP (იდეა)</h3>
+        <ul>
+          <li><b>TCP</b> — “კავშირიანი”, handshake, უფრო მარტივი დასადგენია.</li>
+          <li><b>UDP</b> — “კავშირი არ აქვს”, ხშირად “silent”, სკანირება რთულია.</li>
+          <li>Firewall-ები და NAT დიდ გავლენას ახდენენ შედეგზე.</li>
+        </ul>
+        <div class="note">
+          Nmap შედეგი ყოველთვის უნდა შეაფასო კონტექსტით: ქსელი, firewall, latency, rate-limit.
+        </div>
+      </div>
+    </div>
+
+    <details>
+      <summary>DNS, NAT, Firewall — რატომ ცვლის ყველაფერს?</summary>
+      <p>
+        DNS დომენს თარგმნის IP-ად. NAT “ერთ საჯარო IP-ზე” ბევრ კერძო მოწყობილობას ამალავს.
+        Firewall კი წყვეტს, რომელი პაკეტი შევიდეს/გამოვიდეს. ამიტომაც შეიძლება პორტი იყოს “filtered”
+        (Nmap ხედავს, რომ პასუხი არ მოდის ან firewall შუაშია).
+      </p>
+      <ul>
+        <li><b>open</b>: სერვისი პასუხობს</li>
+        <li><b>closed</b>: პასუხობს, მაგრამ სერვისი არ მუშაობს</li>
+        <li><b>filtered</b>: firewall / ფილტრაცია / პასუხი არ მოდის</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="section" id="nmap">
+    <h2>Nmap — მეგა სახელმძღვანელო (სწავლა უსაფრთხოდ)</h2>
+    <p>
+      Nmap არის ქსელის სკანერის “კლასიკა”: პორტები, სერვისების ამოცნობა, OS fingerprint (შეზღუდვებით),
+      scan profiles, timing, output-ები, script-ები (NSE) — მაგრამ ყველაფერი უნდა გაკეთდეს <b>ნებართვით</b>.
+    </p>
+
+    <div class="note">
+      <b>საფრთხის თავიდან ასაცილებლად</b> მაგალითებში ვიყენებთ მხოლოდ <span class="kbd">localhost</span>-ს,
+      ან <span class="kbd">LAN</span>-ს (მაგ: <code class="inline">192.168.1.10</code>) — ანუ შენი გარემო.
+    </div>
+
+    <div class="two">
+      <div class="box">
+        <h3>1) სწრაფი სტარტი</h3>
+        <pre><code># 1) შეამოწმე რომ Nmap დაყენებულია
+nmap --version
+
+# 2) სკანირება საკუთარ კომპიუტერზე (localhost)
+nmap 127.0.0.1
+
+# 3) კონკრეტული პორტი (მაგ: 80)
+nmap -p 80 127.0.0.1
+
+# 4) რამდენიმე პორტი
+nmap -p 22,80,443 127.0.0.1
+
+# 5) პორტების დიაპაზონი
+nmap -p 1-1024 127.0.0.1
+</code></pre>
+      </div>
+
+      <div class="box">
+        <h3>2) რას ნიშნავს ძირითადი სტატუსები</h3>
+        <ul>
+          <li><b>open</b> — პორტი ღიაა და რაღაც უსმენს</li>
+          <li><b>closed</b> — პორტი დახურულია (მაგრამ reachable არის)</li>
+          <li><b>filtered</b> — firewall ან ფილტრაცია</li>
+          <li><b>open|filtered</b> — ბუნდოვანი (ხშირად UDP-ში)</li>
+        </ul>
+        <details>
+          <summary>რატომ შეიძლება “filtered” დაინახო, როცა პორტი არსებობს?</summary>
+          <p>
+            Firewall შეიძლება უბრალოდ “დაჩუმდეს” (drop), ანუ პასუხს საერთოდ არ მოგცემს.
+            ამის გამო Nmap ვერ ადგენს “open” თუ “closed” — წერს “filtered”.
+          </p>
+        </details>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <h3 style="margin:0 0 8px">3) Scan ტიპები (კონცეფცია)</h3>
+    <p>
+      Nmap-ს აქვს ბევრი scan მეთოდი. აქ არის ძირითადი იდეები ისე, რომ არ გადავიდეთ “არასწორ გამოყენებაში”.
+      გამოიყენე ლაბორატორიაში, რომ გაიგო განსხვავებები.
+    </p>
+
+    <table class="table">
+      <thead>
+        <tr><th>ფლაგი</th><th>სახელი</th><th>იდეა (მოკლედ)</th><th>როდის გამოიყენო</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="inline">-sS</code></td>
+          <td>TCP SYN scan</td>
+          <td>ნახევრად-კავშირის ტესტი (popular default სტილი)</td>
+          <td>სწრაფი TCP პორტ-სკანი ლაბში</td>
+        </tr>
+        <tr>
+          <td><code class="inline">-sT</code></td>
+          <td>TCP Connect</td>
+          <td>სრული connect() სკანი (როცა SYN არ შეგიძლია)</td>
+          <td>როცა permissions/OS პირობები ზღუდავს</td>
+        </tr>
+        <tr>
+          <td><code class="inline">-sU</code></td>
+          <td>UDP scan</td>
+          <td>UDP პორტების შემოწმება (ხშირად ნელი/ბუნდოვანი)</td>
+          <td>DNS/NTP/SNMP ლაბ ტესტებში</td>
+        </tr>
+        <tr>
+          <td><code class="inline">-sn</code></td>
+          <td>Host discovery</td>
+          <td>არ ამოწმებს პორტებს — მხოლოდ “ცოცხალია თუ არა”</td>
+          <td>LAN რუკა/ინვენტარი</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <details>
+      <summary>Timing (-T0..-T5) — რას ცვლის?</summary>
+      <p>
+        Timing აკონტროლებს რამდენად “ჩქარა” გააგზავნი პაკეტებს. ჩქარი სკანი შეიძლება:
+        <b>ა)</b> გამოტოვოს პასუხები ქსელის დატვირთვისას, <b>ბ)</b> გამოიწვიოს rate-limit/firewall რეაქცია.
+        ლაბში დაიწყე ზომიერად (მაგ: <code class="inline">-T3</code> ან default).
+      </p>
+    </details>
+
+    <div class="hr"></div>
+
+    <div class="two">
+      <div class="box">
+        <h3>4) Service Detection (-sV) & Version Info</h3>
+        <p>
+          <code class="inline">-sV</code> ცდილობს სერვისის ტიპის/ვერსიის გამოცნობას.
+          ეს სასარგებლოა უსაფრთხოების აუდიტში: “რა მუშაობს და რამდენად ძველია”.
+        </p>
+        <pre><code># ლაბში: პორტები + სერვისის ამოცნობა
+nmap -sV 127.0.0.1
+
+# კონკრეტული პორტები + -sV
+nmap -sV -p 22,80,443 127.0.0.1
+</code></pre>
+        <div class="note warnbox">
+          შენიშვნა: Version detection ქმნის მეტ ტრეფიკს. ლაბში OK, მაგრამ რეალურ გარემოში scope-ის მიხედვით.
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>5) Output ფაილებში (რეპორტინგი)</h3>
+        <p>როცა სწავლობ/აკეთებ აუდიტს, უნდა შეგეძლოს შედეგების შენახვა.</p>
+        <pre><code># ნორმალური ტექსტი
+nmap -oN report.txt 127.0.0.1
+
+# XML (ინსტრუმენტებისთვის)
+nmap -oX report.xml 127.0.0.1
+
+# "All formats" ერთდროულად (N, X, G)
+nmap -oA report_all 127.0.0.1
+</code></pre>
+        <p>
+          <b>პრაქტიკა:</b> თითო სკანს მიუწერე თარიღი/სკოპი/შენიშვნები.
+        </p>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <h3 style="margin:0 0 8px">6) Host Discovery (LAN-ში საკუთარ გარემოში)</h3>
+    <p>
+      როცა საკუთარ სახლში/ლაბში გინდა ნახო რა მოწყობილობები “ცოცხალია”.
+      აქ ყველაზე უსაფრთხო მაგალითია შენი კერძო სუბნეტი.
+    </p>
+    <pre><code># მაგალითად თუ შენი LAN არის 192.168.1.0/24
+# ეს მხოლოდ "host discovery"ა (პორტებს არ სკანავს)
+nmap -sn 192.168.1.0/24
+
+# ერთი კონკრეტული მოწყობილობა
+nmap -sn 192.168.1.1
+</code></pre>
+
+    <details>
+      <summary>როგორ გავიგო ჩემი LAN დიაპაზონი?</summary>
+      <p>
+        Windows-ზე: <code class="inline">ipconfig</code> და ნახე IPv4 Address + Subnet Mask + Default Gateway.  
+        Linux-ზე: <code class="inline">ip a</code> და <code class="inline">ip route</code>.
+      </p>
+      <p>
+        ხშირად სახლში არის: <code class="inline">192.168.0.0/24</code> ან <code class="inline">192.168.1.0/24</code>.
+      </p>
+    </details>
+
+    <div class="hr"></div>
+
+    <h3 style="margin:0 0 8px">7) NSE (Nmap Scripting Engine) — უსაფრთხო ახსნა</h3>
+    <p>
+      NSE სკრიპტები არსებობს ბევრ კატეგორიაში: ინფორმაციული, დისქავერი, აუდიტი და ა.შ.
+      აქ <b>არ</b> ჩავდებთ ისეთ დეტალებს, რაც შეიძლება არასწორად გამოიყენოს ვინმემ.
+      თუ გინდა, შეგირჩევ “სუფთა” სკრიპტებს მხოლოდ <b>ინვენტარიზაციისთვის/დაცვისთვის</b> შენს ლაბში.
+    </p>
+    <details>
+      <summary>“Safe” მიდგომა NSE-სთან</summary>
+      <ul>
+        <li>ჯერ წაიკითხე სკრიპტის აღწერა და რა აგზავნის ქსელში.</li>
+        <li>არ გაუშვა “intrusive” ან “dos” ტიპის სკრიპტები.</li>
+        <li>ყველაფერი გააკეთე მხოლოდ ლაბში/ნებართვით.</li>
+      </ul>
+    </details>
+
+    <div class="note">
+      თუ გინდა, შეგიქმნი მეორე გვერდსაც: “Nmap Cheatsheet — მხოლოდ ლაბისთვის”, სადაც მხოლოდ უსაფრთხო/ინვენტარიზაციის მაგალითებია.
+    </div>
+  </section>
+
+  <section class="section" id="labs">
+    <h2>ლაბორატორიები (სწავლა რეალურად, მაგრამ უსაფრთხოდ)</h2>
+    <p>
+      ყველაზე სწორი გზა ეთიკური ჰაკერობის სწავლაში არის “ლაბი”.
+      აქ არის 3 მოდელი — აირჩიე რაც მოგწონს.
+    </p>
+
+    <div class="three">
+      <div class="box">
+        <h3>ლაბი A — მინიმალური</h3>
+        <ul>
+          <li>შენი PC (Scanner)</li>
+          <li>შენი Router</li>
+          <li>ერთი ტელეფონი ან მეორე ლეპტოპი (Target)</li>
+        </ul>
+        <p class="note">
+          აქ შეიძლება გააკეთო <b>host discovery</b> და <b>საკუთარი მოწყობილობების ინვენტარი</b>.
+        </p>
+      </div>
+
+      <div class="box">
+        <h3>ლაბი B — VM-ებით</h3>
+        <ul>
+          <li>VirtualBox/VMware</li>
+          <li>VM1: Linux (Scanner)</li>
+          <li>VM2: Windows/Linux (Target)</li>
+          <li>NAT ან Host-Only ქსელი</li>
+        </ul>
+        <p class="note warnbox">
+          Host-Only კარგია, რომ საერთოდ არ “გაიქცეს” ტრაფიკი ინტერნეტში.
+        </p>
+      </div>
+
+      <div class="box">
+        <h3>ლაბი C — “Defense” ლაბი</h3>
+        <ul>
+          <li>Target-ზე: Firewall წესები</li>
+          <li>Logs: Windows Event Viewer / Linux journalctl</li>
+          <li>სწავლა: რას აფიქსირებს სკანი</li>
+        </ul>
+        <p class="note">
+          ეს არის ყველაზე სასარგებლო: ხედავ “attacker view” და “defender view” ერთად.
+        </p>
+      </div>
+    </div>
+
+    <details>
+      <summary>ლაბის იდეა: “პორტი გახსენი/დახურე და ნახე როგორ იცვლება Nmap შედეგი”</summary>
+      <p>
+        1) Target-ზე გახსენი რომელიმე სერვისი (მაგ: local web server)  
+        2) სკანერი ნახავს “open” პორტს  
+        3) მერე firewall-ით დაბლოკე და ნახე “filtered” ან “closed”  
+        4) ბოლოს ლოგები შეამოწმე: რა ჩაიწერა?
+      </p>
+    </details>
+
+    <details>
+      <summary>სწავლის რუკა (2 კვირის გეგმა)</summary>
+      <ul>
+        <li><b>დღე 1–2:</b> IP/Subnet/Gateway/DNS, ipconfig/ip a</li>
+        <li><b>დღე 3–4:</b> TCP vs UDP, ports, services</li>
+        <li><b>დღე 5–6:</b> Nmap basics, -p, -sn, output</li>
+        <li><b>დღე 7–9:</b> -sV, შედეგების ინტერპრეტაცია, false positives</li>
+        <li><b>დღე 10–12:</b> firewall rules + logs</li>
+        <li><b>დღე 13–14:</b> პატარა რეპორტი: “ჩემი ლაბის ინვენტარი + რეკომენდაციები”</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="section" id="defense">
+    <h2>დაცვა: როგორ გავხადოთ სისტემა “მტკიცე”</h2>
+    <p>
+      კარგი ეთიკური ჰაკერი საბოლოოდ ქმნის <b>დაცვით შედეგს</b>: დახურული ზედმეტი პორტები, ძლიერი კონფიგურაცია,
+      patch-ები, მონიტორინგი და სწრაფი რეაგირება.
+    </p>
+
+    <div class="two">
+      <div class="box">
+        <h3>1) Surface Reduction</h3>
+        <ul>
+          <li>რაც არ გჭირდება — გამორთე სერვისი</li>
+          <li>დახურე ზედმეტი პორტები firewall-ით</li>
+          <li>შეცვალე default კონფიგურაციები (მაგ: default passwords)</li>
+          <li>განაახლე OS/აპები (patching)</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>2) Monitoring & Alerts</h3>
+        <ul>
+          <li>Router logs / Windows logs / Linux logs</li>
+          <li>მონიტორინგი: უცნაური პორტ-კავშირები</li>
+          <li>Rate limiting / IDS იდეა (სწავლა)</li>
+          <li>backup-ები და recovery გეგმა</li>
+        </ul>
+      </div>
+    </div>
+
+    <details>
+      <summary>რატომ არის “დახურული პორტი” ხშირად საუკეთესო დაცვა?</summary>
+      <p>
+        თუ სერვისი საერთოდ არ მუშაობს, “დასაზიანებელი ადგილი” ნაკლებია.
+        ხშირად პრობლემები მოდის ძველი/დაუცველი სერვისებიდან. მინიმალიზმი = უსაფრთხოება.
+      </p>
+    </details>
+
+    <details>
+      <summary>სახლის Wi-Fi უსაფრთხოების ჩექლისტი (ძალიან პრაქტიკული)</summary>
+      <ul>
+        <li>Router Admin password შეცვლილი</li>
+        <li>Wi-Fi: WPA2/WPA3, ძლიერი პაროლი</li>
+        <li>WPS გამორთული</li>
+        <li>Firmware განახლებული</li>
+        <li>Guest Network სტუმრებისთვის</li>
+        <li>UPnP საჭიროების გარეშე გამორთული</li>
+        <li>დისტანციური მართვა (Remote Admin) გამორთული (თუ არ გჭირდება)</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="section" id="checklists">
+    <h2>ჩექლისტები: სწორი ნაბიჯები სწავლისას</h2>
+
+    <div class="three">
+      <div class="box">
+        <h3>სკანამდე</h3>
+        <ul>
+          <li>ნებართვა/Scope დადასტურებული</li>
+          <li>საშიში მეთოდები გამორიცხული</li>
+          <li>დრო/ტრაფიკის ლიმიტი შეთანხმებული</li>
+          <li>ლოგების ჩართვა (Target-ზე)</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h3>სკანის დროს</h3>
+        <ul>
+          <li>იწყებ მცირე დიაპაზონით</li>
+          <li>შედეგებს ინახავ report-ში</li>
+          <li>არ ზრდი timing-ს ზედმეტად</li>
+          <li>ამოწმებ false positives</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h3>სკანის შემდეგ</h3>
+        <ul>
+          <li>შედეგების ახსნა მარტივი ენით</li>
+          <li>რეკომენდაციები: დახურვა/patch/firewall</li>
+          <li>დადასტურება: ცვლილების მერე ხელახლა შემოწმება</li>
+          <li>დოკუმენტაცია & lessons learned</li>
+        </ul>
+      </div>
+    </div>
+
+    <details>
+      <summary>მინი-რეპორტის შაბლონი (კოპი-პეისტი)</summary>
+      <pre><code>სათაური: ლაბის ქსელის ინვენტარიზაცია (ნებართვიანი)
+
+Scope:
+- ქსელი: 192.168.1.0/24
+- დრო: 2025-12-15
+- მიზანი: მოწყობილობების აღმოჩენა და ღია სერვისების აღწერა
+
+მეთოდი:
+- nmap -sn 192.168.1.0/24
+- nmap -p 1-1024 [target-ip]
+- nmap -sV -p 22,80,443 [target-ip]
+- Output: report.txt, report.xml
+
+მიგნებები:
+- მოწყობილობა A: open 80 (web), open 22 (ssh) ...
+- მოწყობილობა B: filtered 23 ...
+
+რეკომენდაციები:
+- გამორთე არასაჭირო სერვისი X
+- firewall წესები Y
+- განახლება/patch Z
+
+დადასტურება:
+- ცვლილების შემდეგ ხელახლა სკანი
+</code></pre>
+    </details>
+  </section>
+
+  <section class="section" id="glossary">
+    <h2>ლექსიკონი: ტერმინები ადამიანურად</h2>
+    <table class="table">
+      <thead>
+        <tr><th>ტერმინი</th><th>გაგება</th><th>რატომ მნიშვნელოვანია</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Port</b></td>
+          <td>სერვისის “კარი” ქსელში</td>
+          <td>ღია პორტი = პოტენციური ზედაპირი</td>
+        </tr>
+        <tr>
+          <td><b>Service</b></td>
+          <td>პროგრამა, რომელიც უსმენს პორტზე</td>
+          <td>ვერსიები/კონფიგი ხშირადაა რისკი</td>
+        </tr>
+        <tr>
+          <td><b>Firewall</b></td>
+          <td>ფილტრი: რას უშვებს/რას ბლოკავს</td>
+          <td>დაცვის მთავარი ფენა</td>
+        </tr>
+        <tr>
+          <td><b>Scope</b></td>
+          <td>რა არის ნებადართული ტესტში</td>
+          <td>ეთიკის/კანონის საფუძველი</td>
+        </tr>
+        <tr>
+          <td><b>Filtered</b></td>
+          <td>პასუხი არ მოდის (firewall/ფილტრაცია)</td>
+          <td>შედეგის ინტერპრეტაცია სწორად</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <details>
+      <summary>False positives / False negatives — რა არის?</summary>
+      <p>
+        <b>False positive</b> — იფიქრე რომ რაღაც “არსებობს”, მაგრამ რეალურად არა.  
+        <b>False negative</b> — ვერ დაინახე რაღაც, რაც რეალურად არსებობს.  
+        ქსელი + firewall + latency ხშირად იწვევს ამ შეცდომებს, ამიტომ საჭიროა დადასტურება.
+      </p>
+    </details>
+  </section>
+
+  <section class="section" id="resources">
+    <h2>რესურსები (სწავლა სწორად)</h2>
+    <p>აქ იდეები მოგცემ, საიდანაც სწავლა ჯობს — ლეგალურად და პროფესიონალურად:</p>
+
+    <div class="two">
+      <div class="box">
+        <h3>საკითხად/სანახავად</h3>
+        <ul>
+          <li>Nmap ოფიციალური დოკუმენტაცია (Reference Guide)</li>
+          <li>TCP/IP საფუძვლები (OSI/TCP მოდელები)</li>
+          <li>Windows/Linux logging basics</li>
+          <li>Network troubleshooting (ping/traceroute/nslookup)</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>სასწავლო პრაქტიკა (ლეგალური)</h3>
+        <ul>
+          <li>CTF პლატფორმები (სწავლა/ქვესტები)</li>
+          <li>საკუთარი VM ლაბი</li>
+          <li>ჰომ-ლაბი: router hardening + logs</li>
+          <li>პატარა “write-up”: რა ისწავლე</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note">
+      თუ გინდა, შემდეგში შემიძლია ამ საიტს დავამატო:
+      <b>საძიებო ველი</b> (JS-ით), <b>კოდის კოპირების ღილაკები</b>,
+      და “dark/light” თემის გადამრთველი — ისევ ერთ HTML ფაილში.
+    </div>
+  </section>
+
+  <footer>
+    <div><b>Ethical Hacking Hub</b> — სწავლა უსაფრთხოდ • ნებართვით • პასუხისმგებლობით</div>
+    <div class="tagline">
+      შექმნილია როგორც ერთი დიდი <span class="kbd">index.html</span> ფაილი — შეგიძლია გააკეთო GitHub Pages-ზეც.
+    </div>
+  </footer>
+</main>
+</body>
+</html>
